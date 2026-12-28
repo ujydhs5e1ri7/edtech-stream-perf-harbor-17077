@@ -1,0 +1,26 @@
+task_id: edtech_stream_perf_harbor_17077
+pass_threshold: 80
+checks:
+  - id: difficulty_expert
+    weight: 10
+    command: grep -q "difficulty: expert" task.yaml && grep -q 'difficulty = "expert"' task.toml
+  - id: seed_locked
+    weight: 10
+    command: grep -q "417077" environment/seed_lectures.py && python3 audit/check_repro.py
+    stdout_contains: identical
+  - id: patches_apply
+    weight: 20
+    command: git apply --check solution/reference.patch && git apply --check solution/alt_impl.patch && echo patches-ok
+    stdout_contains: patches-ok
+  - id: oracle_tests
+    weight: 30
+    command: tmp=$(mktemp -d) && cp -r . $tmp/repo && cd $tmp/repo && git init -q && git apply solution/reference.patch && python3 -m unittest discover -s tests 2>&1 | tail -3
+    stdout_contains: OK
+  - id: mutation_report
+    weight: 15
+    command: python3 -c "import json; r=json.load(open('audit/mutation_report.json')); assert r['mutants']>=20 and r['detection_rate']>=0.9; print('mutants-ok')"
+    stdout_contains: mutants-ok
+  - id: milestones_replay
+    weight: 15
+    command: python3 audit/verify_milestones.py . --replay --require-replay-scripts --require-all-milestones-traced >/dev/null && echo milestones-ok
+    stdout_contains: milestones-ok

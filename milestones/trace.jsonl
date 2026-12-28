@@ -1,0 +1,4 @@
+{"timestamp": "2026-12-28T09:51:50.069521+00:00", "wait_ms": 6.43, "input_tokens": 0, "output_tokens": 0, "milestone_id": "m1", "note": "token counts not metered in this sandbox; recorded as 0"}
+{"timestamp": "2026-12-28T09:51:50.087257+00:00", "wait_ms": 17.35, "input_tokens": 0, "output_tokens": 0, "milestone_id": "m2", "note": "token counts not metered in this sandbox; recorded as 0"}
+{"timestamp": "2026-12-28T09:51:50.093826+00:00", "wait_ms": 6.21, "input_tokens": 0, "output_tokens": 0, "milestone_id": "m3", "note": "token counts not metered in this sandbox; recorded as 0"}
+{"timestamp": "2026-12-28T09:51:50.098169+00:00", "wait_ms": 3.98, "input_tokens": 0, "output_tokens": 0, "milestone_id": "m4", "note": "token counts not metered in this sandbox; recorded as 0"}

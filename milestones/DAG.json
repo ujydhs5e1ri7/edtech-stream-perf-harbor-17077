@@ -1,0 +1,52 @@
+{
+  "milestones": [
+    {
+      "id": "m1",
+      "title": "Baseline control plane reproducing hot-row, OFFSET, scan, 503 collapse",
+      "depends_on": [],
+      "checkpoint_dir": "milestones/checkpoints/m1",
+      "checkpoint_script": "verify.sh"
+    },
+    {
+      "id": "m2",
+      "title": "Sharded heartbeats and keyset Q&A",
+      "depends_on": [
+        "m1"
+      ],
+      "checkpoint_dir": "milestones/checkpoints/m2",
+      "checkpoint_script": "verify.sh"
+    },
+    {
+      "id": "m3",
+      "title": "Watermarked attendance rollup, 0.0s drift",
+      "depends_on": [
+        "m2"
+      ],
+      "checkpoint_dir": "milestones/checkpoints/m3",
+      "checkpoint_script": "verify.sh"
+    },
+    {
+      "id": "m4",
+      "title": "Priority shedding, dual implementations, mutation and audit",
+      "depends_on": [
+        "m3"
+      ],
+      "checkpoint_dir": "milestones/checkpoints/m4",
+      "checkpoint_script": "verify.sh"
+    }
+  ],
+  "edges": [
+    {
+      "from": "m1",
+      "to": "m2"
+    },
+    {
+      "from": "m2",
+      "to": "m3"
+    },
+    {
+      "from": "m3",
+      "to": "m4"
+    }
+  ]
+}

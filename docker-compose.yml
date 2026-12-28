@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+pg8000://lecture:lecture@db:5432/lecture
+    depends_on:
+      - db
+    networks:
+      - internal
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lecture
+      POSTGRES_PASSWORD: lecture
+      POSTGRES_DB: lecture
+    volumes:
+      - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    networks:
+      - internal
+networks:
+  internal:
+    internal: true

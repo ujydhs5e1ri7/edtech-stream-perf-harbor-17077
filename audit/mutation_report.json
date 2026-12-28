@@ -1,0 +1,200 @@
+{
+  "mutants": 24,
+  "detected": 24,
+  "detection_rate": 1.0,
+  "seconds": 4.34,
+  "results": [
+    {
+      "id": 1,
+      "file": "heartbeat_ingest.py",
+      "change": "batch_size: int = 256 -> batch_size: int = 1",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 2,
+      "file": "heartbeat_ingest.py",
+      "change": "now - window_s < ts <= now -> now - window_s < ts",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 3,
+      "file": "heartbeat_ingest.py",
+      "change": "if ts > buckets[shard].get(user_id, float(\"-inf\")): -> if True:",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 4,
+      "file": "heartbeat_ingest.py",
+      "change": "self._statements += 1  # one batched upsert -> self._statements += len(batch)  # one batched upsert",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 5,
+      "file": "heartbeat_ingest.py",
+      "change": "\"deadlocks\": self._deadlocks -> \"deadlocks\": 1",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 6,
+      "file": "qa_queue.py",
+      "change": "ORDER BY pinned DESC -> ORDER BY pinned ASC",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 7,
+      "file": "qa_queue.py",
+      "change": "created_at DESC, id DESC LIMIT -> created_at ASC, id DESC LIMIT",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 8,
+      "file": "qa_queue.py",
+      "change": "upvotes = upvotes + 1 -> upvotes = upvotes + 0",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 9,
+      "file": "qa_queue.py",
+      "change": "args.append(limit + 1) -> args.append(limit)",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 10,
+      "file": "qa_queue.py",
+      "change": "(pinned, created_at, id) < (?, ?, ?) -> (pinned, created_at, id) > (?, ?, ?)",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 11,
+      "file": "qa_queue.py",
+      "change": "rows[:limit] -> rows[:limit - 1]",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 12,
+      "file": "attendance_rollup.py",
+      "change": "gap_s: float = 60.0 -> gap_s: float = 0.0",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 13,
+      "file": "attendance_rollup.py",
+      "change": "start - segs[i - 1][1] <= self.gap_s -> start - segs[i - 1][1] < self.gap_s",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 14,
+      "file": "attendance_rollup.py",
+      "change": "segs[i][0] - end <= self.gap_s -> segs[i][0] - end < self.gap_s - 1",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 15,
+      "file": "attendance_rollup.py",
+      "change": "out[user] = sum(b - a for a, b in segs) -> out[user] = sum(b - a for a, b in segs) * 0.9",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 16,
+      "file": "attendance_rollup.py",
+      "change": "self._rows_scanned += 1  # each raw row -> self._rows_scanned += 100  # each raw row",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 17,
+      "file": "load_shedder.py",
+      "change": "RESERVE_FRACTION = 0.35 -> RESERVE_FRACTION = 0.0",
+      "test_class": "ShedderTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 18,
+      "file": "load_shedder.py",
+      "change": "return 429, round(retry, 3) -> return 503, round(retry, 3)",
+      "test_class": "ShedderTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 19,
+      "file": "load_shedder.py",
+      "change": "retry = max(0.05, deficit / self.refill_per_s) -> retry = 0.0",
+      "test_class": "ShedderTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 20,
+      "file": "load_shedder.py",
+      "change": "if priority in (\"poll\", \"qa\"): -> if priority in (\"telemetry\",):",
+      "test_class": "ShedderTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 21,
+      "file": "load_shedder.py",
+      "change": "self._tokens -= 1.0 -> self._tokens -= 0.0",
+      "test_class": "ShedderTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 22,
+      "file": "qa_queue.py",
+      "change": "\"upvotes\": r[\"upvotes\"] -> \"upvotes\": 0",
+      "test_class": "QaTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 23,
+      "file": "heartbeat_ingest.py",
+      "change": "return sum(1 for b in buckets -> return 1 + sum(1 for b in buckets",
+      "test_class": "HeartbeatTests",
+      "applied": true,
+      "detected": true
+    },
+    {
+      "id": 24,
+      "file": "attendance_rollup.py",
+      "change": "if end < start: -> if end < start - 1000:",
+      "test_class": "AttendanceTests",
+      "applied": true,
+      "detected": true
+    }
+  ]
+}

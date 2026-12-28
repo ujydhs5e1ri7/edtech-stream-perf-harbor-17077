@@ -1,0 +1,125 @@
+{
+  "nop": {
+    "heartbeat": {
+      "events": 40000,
+      "statements": 40008,
+      "deadlocks": 0,
+      "viewer_total": 26672,
+      "seconds": 0.032
+    },
+    "qa": {
+      "rows": 50000,
+      "build_seconds": 0.026,
+      "page_statements_50_pages": 1050,
+      "page_p50_ms": 4.099,
+      "page_p95_ms": 4.801
+    },
+    "attendance": {
+      "intervals": 40000,
+      "rows_scanned_first": 320000,
+      "rows_scanned_steady": 320000,
+      "drift_s": 0.0,
+      "first_seconds": 0.054,
+      "steady_seconds": 0.038
+    },
+    "shedder": {
+      "poll": {
+        "success_rate": 0.03,
+        "shed_429": 0,
+        "errors_5xx": 194
+      },
+      "qa": {
+        "success_rate": 0.03,
+        "shed_429": 0,
+        "errors_5xx": 194
+      },
+      "telemetry": {
+        "success_rate": 0.1943,
+        "shed_429": 0,
+        "errors_5xx": 2417
+      }
+    }
+  },
+  "oracle": {
+    "heartbeat": {
+      "events": 40000,
+      "statements": 165,
+      "deadlocks": 0,
+      "viewer_total": 26672,
+      "seconds": 0.153
+    },
+    "qa": {
+      "rows": 50000,
+      "build_seconds": 0.206,
+      "page_statements_50_pages": 50,
+      "page_p50_ms": 0.06,
+      "page_p95_ms": 0.134
+    },
+    "attendance": {
+      "intervals": 40000,
+      "rows_scanned_first": 40000,
+      "rows_scanned_steady": 0,
+      "drift_s": 0.0,
+      "first_seconds": 0.061,
+      "steady_seconds": 0.014
+    },
+    "shedder": {
+      "poll": {
+        "success_rate": 1.0,
+        "shed_429": 0,
+        "errors_5xx": 0
+      },
+      "qa": {
+        "success_rate": 1.0,
+        "shed_429": 0,
+        "errors_5xx": 0
+      },
+      "telemetry": {
+        "success_rate": 0.0547,
+        "shed_429": 2836,
+        "errors_5xx": 0
+      }
+    }
+  },
+  "alt_impl": {
+    "heartbeat": {
+      "events": 40000,
+      "statements": 9,
+      "deadlocks": 0,
+      "viewer_total": 26672,
+      "seconds": 0.093
+    },
+    "qa": {
+      "rows": 50000,
+      "build_seconds": 0.175,
+      "page_statements_50_pages": 50,
+      "page_p50_ms": 0.024,
+      "page_p95_ms": 0.109
+    },
+    "attendance": {
+      "intervals": 40000,
+      "rows_scanned_first": 40000,
+      "rows_scanned_steady": 0,
+      "drift_s": 0.0,
+      "first_seconds": 0.07,
+      "steady_seconds": 0.007
+    },
+    "shedder": {
+      "poll": {
+        "success_rate": 1.0,
+        "shed_429": 0,
+        "errors_5xx": 0
+      },
+      "qa": {
+        "success_rate": 1.0,
+        "shed_429": 0,
+        "errors_5xx": 0
+      },
+      "telemetry": {
+        "success_rate": 0.0077,
+        "shed_429": 2977,
+        "errors_5xx": 0
+      }
+    }
+  }
+}

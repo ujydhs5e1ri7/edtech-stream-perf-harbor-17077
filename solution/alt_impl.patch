@@ -1,0 +1,347 @@
+--- a/environment/app/heartbeat_ingest.py
++++ b/environment/app/heartbeat_ingest.py
+@@ -1,12 +1,11 @@
+-"""Heartbeat ingest for live lectures (baseline: single hot row).
++"""Heartbeat ingest (alt: single-table batched upsert, UNNEST style).
+ 
+-Every heartbeat updates one shared viewer row and viewer_count rescans the
+-full event log, so 40k events serialize on one lock and one SQL statement
+-per event. The reference solution replaces this with sharded buckets and
+-batched upserts. Public API is identical across baseline/reference/alt.
++Distinct from the reference shard design: one table keyed by
++(stream_id, user_id), each flush is one executemany upsert statement.
+ """
+ from __future__ import annotations
+ 
++import sqlite3
+ import threading
+ 
+ 
+@@ -14,29 +13,73 @@
+     def __init__(self, shards: int = 16, batch_size: int = 256) -> None:
+         self.shards = shards
+         self.batch_size = batch_size
++        self._db = sqlite3.connect(":memory:", check_same_thread=False)
+         self._lock = threading.Lock()
+-        self._events: list[tuple[int, int, float]] = []
++        self._db.execute(
++            "CREATE TABLE presence (stream_id INT, user_id INT, ts REAL,"
++            " PRIMARY KEY (stream_id, user_id))")
++        self._buffer: list[tuple[int, int, float]] = []
++        self._events = 0
+         self._statements = 0
+-        self._deadlocks = 0
+ 
+-    def ingest(self, stream_id: int, user_id: int, ts: float) -> None:
+-        with self._lock:
+-            self._events.append((stream_id, user_id, ts))
+-            self._statements += 1  # one UPDATE on the hot viewer row
+-
+-    def ingest_batch(self, events: list[tuple[int, int, float]]) -> None:
+-        for stream_id, user_id, ts in events:
+-            self.ingest(stream_id, user_id, ts)
++    def _ingest(self, stream_id: int, user_id: int, ts: float) -> None:
++        self._buffer.append((stream_id, user_id, ts))
++        self._events += 1
++        if len(self._buffer) >= self.batch_size:
++            self._flush()
++
++    def _ingest_batch(self, events: list[tuple[int, int, float]]) -> None:
++        self._buffer.extend(events)
++        self._events += len(events)
++        self._flush()
++
++    def _flush(self) -> None:
++        if not self._buffer:
++            return
++        batch, self._buffer = self._buffer, []
++        self._db.executemany(
++            "INSERT INTO presence VALUES (?, ?, ?)"
++            " ON CONFLICT(stream_id, user_id)"
++            " DO UPDATE SET ts = MAX(ts, excluded.ts)", batch)
++        self._statements += 1
+ 
+-    def viewer_count(self, stream_id: int, window_s: float = 60.0,
++    def _viewer_count(self, stream_id: int, window_s: float = 60.0,
+                      now: float | None = None) -> int:
++        self._flush()
+         if now is None:
+-            now = max((ts for _, _, ts in self._events), default=0.0)
++            row = self._db.execute(
++                "SELECT MAX(ts) FROM presence WHERE stream_id = ?",
++                (stream_id,)).fetchone()
++            now = row[0] or 0.0
++            self._statements += 1
++        row = self._db.execute(
++            "SELECT COUNT(*) FROM presence WHERE stream_id = ?"
++            " AND ts > ? AND ts <= ?",
++            (stream_id, now - window_s, now)).fetchone()
+         self._statements += 1
+-        users = {u for s, u, ts in self._events
+-                 if s == stream_id and now - window_s < ts <= now}
+-        return len(users)
+-
+-    def stats(self) -> dict:
+-        return {"events": len(self._events), "statements": self._statements,
+-                "deadlocks": self._deadlocks, "shards": 1}
++        return int(row[0])
++
++    def _stats(self) -> dict:
++        return {"events": self._events, "statements": self._statements,
++                "deadlocks": 0, "shards": self.shards}
++
++    # Thread-safe public wrappers.
++    def ingest(self, *args, **kwargs):
++        with self._lock:
++            return self._ingest(*args, **kwargs)
++
++    def ingest_batch(self, *args, **kwargs):
++        with self._lock:
++            return self._ingest_batch(*args, **kwargs)
++
++    def flush(self):
++        with self._lock:
++            return self._flush()
++
++    def viewer_count(self, *args, **kwargs):
++        with self._lock:
++            return self._viewer_count(*args, **kwargs)
++
++    def stats(self):
++        with self._lock:
++            return self._stats()
+--- a/environment/app/qa_queue.py
++++ b/environment/app/qa_queue.py
+@@ -1,55 +1,70 @@
+-"""Q&A queue (baseline: OFFSET pagination + per-row upvote subqueries).
++"""Q&A queue (alt: in-memory sorted keyset index + vote counters).
+ 
+-Each page re-sorts every post and rescans the vote log once per returned
+-row, mirroring OFFSET plus correlated subqueries over 50k posts.
++Distinct from the reference SQL design: posts live in a bisect-maintained
++sorted key list per stream; a page is a slice, upvotes are O(1) counters.
+ """
+ from __future__ import annotations
+ 
+ import base64
++import bisect
+ import json
++from collections import Counter
+ 
+ 
+ class QaQueue:
+     def __init__(self) -> None:
+-        self._posts: list[dict] = []
+-        self._votes: list[int] = []
++        self._posts: dict[int, dict] = {}
++        self._index: dict[int, list[tuple]] = {}
++        self._votes: Counter = Counter()
+         self._next_id = 1
+         self._statements = 0
+ 
++    @staticmethod
++    def _key(post: dict) -> tuple:
++        # Ascending sort key that yields pinned/created/id descending.
++        return (0 if post["pinned"] else 1, -post["created_at"], -post["id"])
++
+     def add_post(self, stream_id: int, author_id: int, body: str,
+                  pinned: bool, created_at: float) -> int:
+         post = {"id": self._next_id, "stream_id": stream_id,
+                 "author_id": author_id, "body": body, "pinned": pinned,
+                 "created_at": created_at}
+         self._next_id += 1
+-        self._posts.append(post)
++        self._posts[post["id"]] = post
++        bisect.insort(self._index.setdefault(stream_id, []),
++                      (self._key(post), post["id"]))
+         self._statements += 1
+         return post["id"]
+ 
+     def upvote(self, post_id: int) -> int:
+-        self._votes.append(post_id)
++        self._votes[post_id] += 1
+         self._statements += 1
+-        return self._votes.count(post_id)
++        return self._votes[post_id]
+ 
+     def page(self, stream_id: int, limit: int = 20,
+              cursor: str | None = None) -> tuple[list[dict], str | None]:
+-        offset = 0
++        index = self._index.get(stream_id, [])
++        start = 0
+         if cursor:
+-            offset = int(json.loads(base64.b64decode(cursor))["offset"])
+-        rows = [p for p in self._posts if p["stream_id"] == stream_id]
+-        rows.sort(key=lambda p: (p["pinned"], p["created_at"], p["id"]),
+-                  reverse=True)
++            key = json.loads(base64.b64decode(cursor))
++            probe = ((0 if key["pinned"] else 1, -key["created_at"],
++                      -key["id"]), key["id"])
++            start = bisect.bisect_right(index, probe)
+         self._statements += 1
+         items = []
+-        for post in rows[offset:offset + limit]:
+-            self._statements += 1  # correlated upvote subquery per row
+-            items.append({**post, "upvotes": self._votes.count(post["id"])})
++        for _, pid in index[start:start + limit]:
++            post = self._posts[pid]
++            items.append({**post, "upvotes": self._votes[pid]})
+         nxt = None
+-        if offset + limit < len(rows):
+-            nxt = base64.b64encode(
+-                json.dumps({"offset": offset + limit}).encode()).decode()
++        if start + limit < len(index) and items:
++            last = items[-1]
++            nxt = base64.b64encode(json.dumps(
++                {"pinned": last["pinned"],
++                 "created_at": last["created_at"],
++                 "id": last["id"]}).encode()).decode()
+         return items, nxt
+ 
+     def stats(self) -> dict:
+-        return {"posts": len(self._posts), "votes": len(self._votes),
++        return {"posts": len(self._posts),
++                "votes": int(sum(self._votes.values())),
+                 "statements": self._statements}
+--- a/environment/app/attendance_rollup.py
++++ b/environment/app/attendance_rollup.py
+@@ -1,8 +1,8 @@
+-"""Attendance rollup (baseline: full Python scan on every read).
++"""Attendance rollup (alt: trigger-style dirty-user cache).
+ 
+-Credit is the merged length of presence intervals where gaps of at most
+-gap_s seconds are bridged. Baseline re-sorts and re-merges every raw
+-interval on every rollup call.
++Distinct from the reference incremental merge: raw intervals append to a
++per-user log and only users dirtied since the last rollup are re-merged,
++so steady-state reads scan zero rows while credit stays exact.
+ """
+ from __future__ import annotations
+ 
+@@ -10,7 +10,10 @@
+ class AttendanceRollup:
+     def __init__(self, gap_s: float = 60.0) -> None:
+         self.gap_s = gap_s
+-        self._raw: list[tuple[int, int, float, float]] = []
++        self._raw: dict[tuple[int, int], list[tuple[float, float]]] = {}
++        self._cache: dict[tuple[int, int], float] = {}
++        self._dirty: set[tuple[int, int]] = set()
++        self._intervals = 0
+         self._rows_scanned = 0
+         self._watermark = 0.0
+ 
+@@ -18,32 +21,37 @@
+                      start: float, end: float) -> None:
+         if end < start:
+             raise ValueError("end before start")
+-        self._raw.append((stream_id, user_id, start, end))
++        self._intervals += 1
++        key = (stream_id, user_id)
++        self._raw.setdefault(key, []).append((start, end))
++        self._dirty.add(key)
+ 
+     def advance_watermark(self, ts: float) -> None:
+         self._watermark = max(self._watermark, ts)
+ 
++    def _merge(self, key: tuple[int, int]) -> float:
++        ivs = sorted(self._raw.get(key, []))
++        self._rows_scanned += len(ivs)
++        if not ivs:
++            return 0.0
++        total = 0.0
++        cur_a, cur_b = ivs[0]
++        for a, b in ivs[1:]:
++            if a - cur_b <= self.gap_s:
++                cur_b = max(cur_b, b)
++            else:
++                total += cur_b - cur_a
++                cur_a, cur_b = a, b
++        return total + (cur_b - cur_a)
++
+     def rollup(self, stream_id: int) -> dict[int, float]:
+-        per_user: dict[int, list[tuple[float, float]]] = {}
+-        for s, u, a, b in self._raw:
+-            self._rows_scanned += 1
+-            if s == stream_id:
+-                per_user.setdefault(u, []).append((a, b))
+-        out: dict[int, float] = {}
+-        for user, ivs in per_user.items():
+-            ivs.sort()
+-            total = 0.0
+-            cur_a, cur_b = ivs[0]
+-            for a, b in ivs[1:]:
+-                if a - cur_b <= self.gap_s:
+-                    cur_b = max(cur_b, b)
+-                else:
+-                    total += cur_b - cur_a
+-                    cur_a, cur_b = a, b
+-            out[user] = total + (cur_b - cur_a)
+-        return out
++        for key in list(self._dirty):
++            self._cache[key] = self._merge(key)
++        self._dirty.clear()
++        return {user: credit for (s, user), credit in self._cache.items()
++                if s == stream_id}
+ 
+     def stats(self) -> dict:
+-        return {"intervals": len(self._raw),
++        return {"intervals": self._intervals,
+                 "rows_scanned": self._rows_scanned,
+                 "watermark": self._watermark}
+--- a/environment/app/load_shedder.py
++++ b/environment/app/load_shedder.py
+@@ -1,11 +1,13 @@
+-"""Load shedding (baseline: one FIFO bucket, sheds everyone equally).
++"""Load shedding (alt: bulkhead buckets per priority class).
+ 
+-Under a 2x spike the shared bucket empties and instructor polls and Q&A
+-are shed with 503s alongside telemetry, breaking the priority SLO.
++Distinct from the reference shared reserve: each class owns a token
++bucket sized by share, so telemetry floods cannot starve polls or Q&A.
++Shed traffic receives 429 with Retry-After.
+ """
+ from __future__ import annotations
+ 
+ PRIORITIES = ("poll", "qa", "heartbeat", "telemetry")
++SHARES = {"poll": 0.45, "qa": 0.45, "heartbeat": 0.06, "telemetry": 0.04}
+ 
+ 
+ class LoadShedder:
+@@ -14,7 +16,7 @@
+         self.capacity = capacity
+         self.refill_per_s = refill_per_s
+         self.pool_size = pool_size
+-        self._tokens = capacity
++        self._tokens = {p: capacity * SHARES[p] for p in PRIORITIES}
+         self._last = 0.0
+         self._admitted = {p: 0 for p in PRIORITIES}
+         self._shed = {p: 0 for p in PRIORITIES}
+@@ -22,17 +24,21 @@
+     def admit(self, priority: str, now: float) -> tuple[int, float]:
+         if priority not in PRIORITIES:
+             raise ValueError(f"unknown priority {priority}")
+-        self._tokens = min(self.capacity,
+-                           self._tokens + max(0.0, now - self._last)
+-                           * self.refill_per_s)
++        dt = max(0.0, now - self._last)
++        for p in PRIORITIES:
++            cap = self.capacity * SHARES[p]
++            self._tokens[p] = min(cap, self._tokens[p]
++                                  + dt * self.refill_per_s * SHARES[p])
+         self._last = max(self._last, now)
+-        if self._tokens >= 1.0:
+-            self._tokens -= 1.0
++        if self._tokens[priority] >= 1.0:
++            self._tokens[priority] -= 1.0
+             self._admitted[priority] += 1
+             return (201 if priority in ("qa", "heartbeat") else 200), 0.0
+         self._shed[priority] += 1
+-        return 503, 1.0
++        retry = (1.0 - self._tokens[priority]) / (
++            self.refill_per_s * SHARES[priority])
++        return 429, round(max(0.05, retry), 3)
+ 
+     def stats(self) -> dict:
+         return {"admitted": dict(self._admitted), "shed": dict(self._shed),
+-                "tokens": self._tokens}
++                "tokens": sum(self._tokens.values())}

@@ -1,0 +1,132 @@
+{
+  "blocking_results": [
+    {
+      "category": "general",
+      "exit_code": 0,
+      "id": "no_secret_patterns",
+      "name": "no_secret_patterns",
+      "passed": true,
+      "reason": "passed",
+      "severity": "critical",
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "triggered": false,
+      "type": "command"
+    },
+    {
+      "category": "general",
+      "id": "license_present",
+      "name": "license_present",
+      "passed": true,
+      "path": "LICENSE_AND_PROVENANCE.md",
+      "reason": "LICENSE_AND_PROVENANCE.md exists",
+      "severity": "critical",
+      "triggered": false,
+      "type": "file_exists"
+    },
+    {
+      "category": "general",
+      "id": "sha_manifest_present",
+      "name": "sha_manifest_present",
+      "passed": true,
+      "path": "audit/SHA256SUMS",
+      "reason": "audit/SHA256SUMS exists",
+      "severity": "critical",
+      "triggered": false,
+      "type": "file_exists"
+    }
+  ],
+  "pass_threshold": 80.0,
+  "rubric_results": [
+    {
+      "category": "general",
+      "earned": 10.0,
+      "exit_code": 0,
+      "id": "difficulty_expert",
+      "name": "difficulty_expert",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "",
+      "type": "command",
+      "weight": 10.0
+    },
+    {
+      "category": "general",
+      "earned": 10.0,
+      "exit_code": 0,
+      "id": "seed_locked",
+      "name": "seed_locked",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "4192105a31447a92c748481ee62649bea57e10f1a7923038eb69e16df143acd3\n4192105a31447a92c748481ee62649bea57e10f1a7923038eb69e16df143acd3\nidentical\n",
+      "type": "command",
+      "weight": 10.0
+    },
+    {
+      "category": "general",
+      "earned": 20.0,
+      "exit_code": 0,
+      "id": "patches_apply",
+      "name": "patches_apply",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "patches-ok\n",
+      "type": "command",
+      "weight": 20.0
+    },
+    {
+      "category": "general",
+      "earned": 30.0,
+      "exit_code": 0,
+      "id": "oracle_tests",
+      "name": "oracle_tests",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "Ran 26 tests in 1.658s\n\nOK\n",
+      "type": "command",
+      "weight": 30.0
+    },
+    {
+      "category": "general",
+      "earned": 15.0,
+      "exit_code": 0,
+      "id": "mutation_report",
+      "name": "mutation_report",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "mutants-ok\n",
+      "type": "command",
+      "weight": 15.0
+    },
+    {
+      "category": "general",
+      "earned": 15.0,
+      "exit_code": 0,
+      "id": "milestones_replay",
+      "name": "milestones_replay",
+      "passed": true,
+      "reason": "passed",
+      "stderr_tail": "",
+      "stdout_tail": "milestones-ok\n",
+      "type": "command",
+      "weight": 15.0
+    }
+  ],
+  "schema_version": "1.0",
+  "scoring": {
+    "blocking_override_applied": false,
+    "final_percentage": 100.0,
+    "final_score": 100.0,
+    "max_score": 100.0,
+    "raw_percentage": 100.0,
+    "raw_score": 100.0
+  },
+  "task_id": "edtech_stream_perf_harbor_17077",
+  "triggered_blocking_ids": [],
+  "verdict": "PASS"
+}

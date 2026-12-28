@@ -1,0 +1,33 @@
+{
+  "docker_daemon_available": false,
+  "docker_note": "Docker/Compose files are provided and pinned; no daemon in this sandbox, so no image build is claimed. All checks below ran locally with Python 3.12 standard library.",
+  "scenarios": {
+    "nop": {
+      "exit_code": 1,
+      "seconds": 1.73
+    },
+    "oracle": {
+      "exit_code": 0,
+      "seconds": 1.78
+    },
+    "alt_impl": {
+      "exit_code": 0,
+      "seconds": 1.67
+    }
+  },
+  "negative_controls": {
+    "drop_heartbeats": {
+      "exit_code": 1,
+      "rejected": true
+    },
+    "stale_qa_cache": {
+      "exit_code": 1,
+      "rejected": true
+    },
+    "shed_polls": {
+      "exit_code": 1,
+      "rejected": true
+    }
+  },
+  "repro_exit_code": 0
+}

@@ -1,0 +1,31 @@
+$ python3 -m unittest tests.test_outputs.HeartbeatTests
+exit_code=1 seconds=0.12
+FF.F
+======================================================================
+FAIL: test_batch_statements_slo (tests.test_outputs.HeartbeatTests.test_batch_statements_slo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/neg_drop_heartbeats/tests/test_outputs.py", line 53, in test_batch_statements_slo
+    self.assertEqual(count, 5000)
+AssertionError: 2500 != 5000
+
+======================================================================
+FAIL: test_distinct_viewers_window (tests.test_outputs.HeartbeatTests.test_distinct_viewers_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/neg_drop_heartbeats/tests/test_outputs.py", line 42, in test_distinct_viewers_window
+    self.assertEqual(h.viewer_count(1, window_s=60, now=1030.0), 100)
+AssertionError: 50 != 100
+
+======================================================================
+FAIL: test_latest_timestamp_wins (tests.test_outputs.HeartbeatTests.test_latest_timestamp_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/neg_drop_heartbeats/tests/test_outputs.py", line 68, in test_latest_timestamp_wins
+    self.assertEqual(h.viewer_count(1, window_s=60, now=530.0), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.021s
+
+FAILED (failures=3)

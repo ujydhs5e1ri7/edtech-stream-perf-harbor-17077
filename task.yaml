@@ -1,0 +1,27 @@
+task_id: edtech_stream_perf_harbor_17077
+title: Live-lecture performance and capacity engineering
+category: backend
+difficulty: expert
+seed: 417077
+time_limit_hours: 54
+environment:
+  dockerfile: Dockerfile
+  compose: docker-compose.yml
+  app: environment/app
+  schema: environment/db/schema.sql
+solution:
+  solve: solution/solve.sh
+  reference_patch: solution/reference.patch
+  alt_patch: solution/alt_impl.patch
+tests:
+  - tests/test_outputs.py
+  - tests/test_anti_cheat.py
+  - tests/test_isolation.py
+milestones: milestones/DAG.json
+slo:
+  heartbeat_events: 40000
+  heartbeat_statements_max: 400
+  qa_rows: 50000
+  qa_page_statements_max: 3
+  attendance_drift_s: 0.0
+  poll_qa_success_min: 0.995

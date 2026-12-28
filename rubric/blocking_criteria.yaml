@@ -1,0 +1,10 @@
+blocking_criteria:
+  - id: no_secret_patterns
+    command: grep -rInE "cph_[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{10,}" environment solution tests instruction.md task.yaml || true
+    stdout_regex: "^$"
+  - id: license_present
+    type: file_exists
+    path: LICENSE_AND_PROVENANCE.md
+  - id: sha_manifest_present
+    type: file_exists
+    path: audit/SHA256SUMS

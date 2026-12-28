@@ -1,0 +1,98 @@
+{
+  "acyclic": true,
+  "checkpoints": {
+    "m1": {
+      "checkpoint_dir": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m1",
+      "exists": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m1/verify.sh"
+    },
+    "m2": {
+      "checkpoint_dir": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m2",
+      "exists": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m2/verify.sh"
+    },
+    "m3": {
+      "checkpoint_dir": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m3",
+      "exists": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m3/verify.sh"
+    },
+    "m4": {
+      "checkpoint_dir": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m4",
+      "exists": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m4/verify.sh"
+    }
+  },
+  "cycle_nodes": [],
+  "dag_path": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/DAG.json",
+  "errors": [],
+  "milestone_count": 4,
+  "replay_executed": true,
+  "replay_results": {
+    "m1": {
+      "duration_ms": 5.5,
+      "exit_code": 0,
+      "passed": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m1/verify.sh",
+      "stderr_tail": "",
+      "stdout_tail": "checkpoint m1 ok\n"
+    },
+    "m2": {
+      "duration_ms": 29.43,
+      "exit_code": 0,
+      "passed": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m2/verify.sh",
+      "stderr_tail": "",
+      "stdout_tail": "checkpoint m2 ok\n"
+    },
+    "m3": {
+      "duration_ms": 6.35,
+      "exit_code": 0,
+      "passed": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m3/verify.sh",
+      "stderr_tail": "",
+      "stdout_tail": "checkpoint m3 ok\n"
+    },
+    "m4": {
+      "duration_ms": 4.69,
+      "exit_code": 0,
+      "passed": true,
+      "script": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/checkpoints/m4/verify.sh",
+      "stderr_tail": "",
+      "stdout_tail": "checkpoint m4 ok\n"
+    }
+  },
+  "repo_root": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077",
+  "status": "PASS",
+  "topological_order": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "trace": {
+    "errors": [],
+    "path": "/home/hatch/workspace/work/clawhunt-17077/edtech_stream_perf_harbor_17077/milestones/trace.jsonl",
+    "summary": {
+      "event_count": 4,
+      "milestones_covered": [
+        "m1",
+        "m2",
+        "m3",
+        "m4"
+      ],
+      "milestones_uncovered": [],
+      "per_milestone_events": {
+        "m1": 1,
+        "m2": 1,
+        "m3": 1,
+        "m4": 1
+      },
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_wait_ms": 33.97
+    },
+    "valid": true,
+    "warnings": []
+  },
+  "warnings": []
+}

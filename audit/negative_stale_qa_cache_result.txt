@@ -1,0 +1,15 @@
+$ python3 -m unittest tests.test_outputs.QaTests
+exit_code=1 seconds=0.12
+F...
+======================================================================
+FAIL: test_keyset_pagination_complete_no_dupes (tests.test_outputs.QaTests.test_keyset_pagination_complete_no_dupes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/neg_stale_qa_cache/tests/test_outputs.py", line 88, in test_keyset_pagination_complete_no_dupes
+    self.assertEqual(len(seen), 2000)
+AssertionError: 50 != 2000
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.017s
+
+FAILED (failures=1)

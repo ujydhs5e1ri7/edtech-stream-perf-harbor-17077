@@ -1,0 +1,74 @@
+$ python3 -m unittest discover -s tests -v
+exit_code=1 seconds=1.73
+test_no_network_imports_in_app (test_anti_cheat.IsolationTests.test_no_network_imports_in_app) ... ok
+test_no_secret_patterns (test_anti_cheat.IsolationTests.test_no_secret_patterns) ... ok
+test_seed_deterministic (test_anti_cheat.IsolationTests.test_seed_deterministic) ... ok
+test_tests_not_imported_by_app (test_anti_cheat.IsolationTests.test_tests_not_imported_by_app) ... ok
+test_no_network_imports_in_app (test_isolation.IsolationTests.test_no_network_imports_in_app) ... ok
+test_no_secret_patterns (test_isolation.IsolationTests.test_no_secret_patterns) ... ok
+test_seed_deterministic (test_isolation.IsolationTests.test_seed_deterministic) ... ok
+test_tests_not_imported_by_app (test_isolation.IsolationTests.test_tests_not_imported_by_app) ... ok
+test_control_plane_flow (test_outputs.ApiTests.test_control_plane_flow) ... ok
+test_gap_boundary_bridging (test_outputs.AttendanceTests.test_gap_boundary_bridging) ... ok
+test_invalid_interval_rejected (test_outputs.AttendanceTests.test_invalid_interval_rejected) ... ok
+test_out_of_order_bridge_merge (test_outputs.AttendanceTests.test_out_of_order_bridge_merge) ... ok
+test_rollup_rows_scanned_slo (test_outputs.AttendanceTests.test_rollup_rows_scanned_slo) ... FAIL
+test_zero_drift_vs_oracle_random (test_outputs.AttendanceTests.test_zero_drift_vs_oracle_random) ... ok
+test_concurrent_heartbeat_ingest_exact (test_outputs.ConcurrencyTests.test_concurrent_heartbeat_ingest_exact) ... ok
+test_concurrent_upvotes_exact (test_outputs.ConcurrencyTests.test_concurrent_upvotes_exact) ... ok
+test_batch_statements_slo (test_outputs.HeartbeatTests.test_batch_statements_slo) ... FAIL
+test_distinct_viewers_window (test_outputs.HeartbeatTests.test_distinct_viewers_window) ... ok
+test_future_heartbeat_not_counted (test_outputs.HeartbeatTests.test_future_heartbeat_not_counted) ... ok
+test_latest_timestamp_wins (test_outputs.HeartbeatTests.test_latest_timestamp_wins) ... ok
+test_keyset_pagination_complete_no_dupes (test_outputs.QaTests.test_keyset_pagination_complete_no_dupes) ... ok
+test_page_statement_slo_at_depth (test_outputs.QaTests.test_page_statement_slo_at_depth) ... FAIL
+test_pinned_first_then_newest (test_outputs.QaTests.test_pinned_first_then_newest) ... ok
+test_upvotes_atomic_counter (test_outputs.QaTests.test_upvotes_atomic_counter) ... ok
+test_priority_slo_under_spike (test_outputs.ShedderTests.test_priority_slo_under_spike) ... FAIL
+test_retry_after_present_when_shed (test_outputs.ShedderTests.test_retry_after_present_when_shed) ... FAIL
+
+======================================================================
+FAIL: test_rollup_rows_scanned_slo (test_outputs.AttendanceTests.test_rollup_rows_scanned_slo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/nop/tests/test_outputs.py", line 165, in test_rollup_rows_scanned_slo
+    self.assertLessEqual(
+AssertionError: 10000 not less than or equal to 200
+
+======================================================================
+FAIL: test_batch_statements_slo (test_outputs.HeartbeatTests.test_batch_statements_slo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/nop/tests/test_outputs.py", line 55, in test_batch_statements_slo
+    self.assertLessEqual(h.stats()["statements"], 40_000 // 100)
+AssertionError: 40001 not less than or equal to 400
+
+======================================================================
+FAIL: test_page_statement_slo_at_depth (test_outputs.QaTests.test_page_statement_slo_at_depth)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/nop/tests/test_outputs.py", line 108, in test_page_statement_slo_at_depth
+    self.assertLessEqual(spent, 3)  # keyset: no OFFSET, no subqueries
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 51 not less than or equal to 3
+
+======================================================================
+FAIL: test_priority_slo_under_spike (test_outputs.ShedderTests.test_priority_slo_under_spike)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/nop/tests/test_outputs.py", line 184, in test_priority_slo_under_spike
+    self.assertGreaterEqual(ok / len(results[cls]), 0.995, cls)
+AssertionError: 0.03 not greater than or equal to 0.995 : poll
+
+======================================================================
+FAIL: test_retry_after_present_when_shed (test_outputs.ShedderTests.test_retry_after_present_when_shed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmphsjzv19a/nop/tests/test_outputs.py", line 194, in test_retry_after_present_when_shed
+    self.assertTrue(shed)
+AssertionError: [] is not true
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.615s
+
+FAILED (failures=5)

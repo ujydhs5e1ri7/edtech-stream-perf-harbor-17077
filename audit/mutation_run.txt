@@ -1,0 +1,27 @@
+$ python3 audit/run_mutants.py <oracle copy>
+exit_code=0 seconds=4.4
+mutant 01 heartbeat_ingest.py detected=True
+mutant 02 heartbeat_ingest.py detected=True
+mutant 03 heartbeat_ingest.py detected=True
+mutant 04 heartbeat_ingest.py detected=True
+mutant 05 heartbeat_ingest.py detected=True
+mutant 06 qa_queue.py detected=True
+mutant 07 qa_queue.py detected=True
+mutant 08 qa_queue.py detected=True
+mutant 09 qa_queue.py detected=True
+mutant 10 qa_queue.py detected=True
+mutant 11 qa_queue.py detected=True
+mutant 12 attendance_rollup.py detected=True
+mutant 13 attendance_rollup.py detected=True
+mutant 14 attendance_rollup.py detected=True
+mutant 15 attendance_rollup.py detected=True
+mutant 16 attendance_rollup.py detected=True
+mutant 17 load_shedder.py detected=True
+mutant 18 load_shedder.py detected=True
+mutant 19 load_shedder.py detected=True
+mutant 20 load_shedder.py detected=True
+mutant 21 load_shedder.py detected=True
+mutant 22 qa_queue.py detected=True
+mutant 23 heartbeat_ingest.py detected=True
+mutant 24 attendance_rollup.py detected=True
+{"mutants": 24, "detected": 24, "detection_rate": 1.0, "seconds": 4.34}
